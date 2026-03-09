@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Plastic Waste Detector</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg1: #0f1724;
+      --bg2: #071126;
+      --accent-a: #00eaff;
+      --accent-b: #00ff88;
+      --glass: rgba(255,255,255,0.06);
+      --muted: rgba(255,255,255,0.7);
+      --danger: #ff6b6b;
+      --success: #4ade80;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family:'Poppins',sans-serif;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(0,234,255,0.06), transparent 10%),
+                  linear-gradient(180deg,var(--bg1),var(--bg2));
+      color:#eef2f7;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:28px;
+    }
+
+    .wrap{
+      width:100%;
+      max-width:980px;
+      display:grid;
+      grid-template-columns: 1fr 420px;
+      gap:28px;
+      align-items:start;
+    }
+
+    /* Left - hero / instructions */
+    .hero{
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+      border-radius:16px;
+      padding:28px;
+      box-shadow: 0 10px 40px rgba(2,6,23,0.6);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.04);
+    }
+    .logo{
+      display:flex; gap:12px; align-items:center;
+    }
+    .logo .dot{
+      width:48px; height:48px; border-radius:10px;
+      background: linear-gradient(135deg,var(--accent-a),var(--accent-b));
+      box-shadow:0 8px 30px rgba(0,234,255,0.08);
+      display:flex; align-items:center; justify-content:center;
+      color:#06202b; font-weight:700;
+    }
+    h1{ margin:12px 0 6px; font-size:1.6rem; color:var(--accent-a); }
+    p.lead{ margin:0 0 18px; color:var(--muted); line-height:1.45}
+
+    .features{
+      display:flex; gap:12px; flex-wrap:wrap; margin-top:18px;
+    }
+    .chip{
+      padding:8px 12px; background:var(--glass); border-radius:999px;
+      font-size:0.85rem; color: #dfeffd; border:1px solid rgba(255,255,255,0.03);
+    }
+
+    /* Right - upload card */
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+      border-radius:16px;
+      padding:18px;
+      border:1px solid rgba(255,255,255,0.04);
+      box-shadow: 0 10px 25px rgba(2,6,23,0.6);
+    }
+
+    .uploader{
+      display:flex; flex-direction:column; gap:12px;
+    }
+
+    /* custom file input */
+    .filebox{
+      display:flex; gap:12px; align-items:center;
+    }
+
+    .btn-primary{
+      background: linear-gradient(90deg,var(--accent-a),var(--accent-b));
+      border: none; color: #04121a;
+      padding:10px 18px; border-radius:10px;
+      font-weight:600; cursor:pointer;
+      box-shadow: 0 8px 20px rgba(0,234,255,0.08);
+    }
+    .btn-primary:active{ transform: translateY(1px) }
+    input[type="file"]{
+      display:none;
+    }
+    .file-label{
+      display:inline-flex; gap:10px; align-items:center;
+      padding:10px 12px; border-radius:10px;
+      background: rgba(255,255,255,0.02);
+      color:var(--muted); border:1px dashed rgba(255,255,255,0.03);
+      cursor:pointer;
+      transition: all .18s ease;
+    }
+    .file-label:hover{ transform: translateY(-3px) }
+
+    .preview{
+      margin-top:6px; display:flex; gap:12px; align-items:center;
+    }
+    .preview img{
+      width:120px; height:120px; object-fit:cover; border-radius:10px;
+      border: 1px solid rgba(255,255,255,0.04);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+    }
+    .preview .meta{ font-size:0.9rem; color:var(--muted) }
+
+    .result{
+      margin-top:14px; padding:12px; border-radius:10px;
+      background: linear-gradient(90deg, rgba(0,0,0,0.16), rgba(255,255,255,0.02));
+      border:1px solid rgba(255,255,255,0.03);
+      display:flex; gap:12px; align-items:center;
+    }
+
+    .result .badge{
+      width:60px; height:60px; border-radius:12px;
+      display:flex; align-items:center; justify-content:center;
+      font-weight:700; color:#04121a;
+      background: linear-gradient(135deg,#fff,#fff);
+      filter: saturate(20%);
+    }
+
+    .result .info{ flex:1 }
+    .result .info h3{ margin:0; color:var(--accent-a); font-size:1.05rem }
+    .result .info p{ margin:6px 0 0; color:var(--muted) }
+
+    /* confidence bar */
+    .meter{
+      margin-top:10px;
+      background: rgba(255,255,255,0.04);
+      height:12px; border-radius:999px; overflow:hidden;
+      border:1px solid rgba(255,255,255,0.02);
+    }
+    .meter .fill{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg,var(--accent-a),var(--accent-b));
+      border-radius:999px;
+      transition: width .8s cubic-bezier(.2,.9,.2,1);
+    }
+
+    .small{ font-size:0.85rem; color:var(--muted) }
+
+    .center{
+      display:flex; gap:12px; align-items:center; justify-content:center;
+      margin-top:12px;
+    }
+
+    footer{ margin-top:18px; text-align:center; color: #9fb7c7; font-size:0.85rem }
+
+    /* responsive */
+    @media (max-width:880px){
+      .wrap{ grid-template-columns: 1fr; max-width:680px }
+      .card{ order:-1 }
+      .preview img{ width:100px; height:100px }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wrap">
+
+    <section class="hero">
+      <div class="logo">
+       
+        <div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <h1>Plastic Waste Detector</h1>
+            
+          </div>
+          <p class="lead">Upload an image and get an instant prediction — plastic or non-plastic. Simple, fast, and lightweight. Trained locally on your dataset.</p>
+        </div>
+      </div>
+
+      
+      <div style="margin-top:18px">
+        <p class="small">Tips</p>
+        <ul class="small" style="line-height:1.6; padding-left:18px; color: #bcdbe6">
+          <li>Use clear images with focused object</li>
+          <li>Cropped photos work best (less background)</li>
+          <li>Supported: .jpg .jpeg .png</li>
+        </ul>
+      </div>
+
+      
+    </section>
+
+    <aside class="card">
+      <form method="POST" enctype="multipart/form-data" id="uploadForm">
+        <div class="uploader">
+          <label class="file-label" for="fileInput">
+            <input id="fileInput" type="file" name="file" accept="image/*" />
+            <span style="display:inline-block"><strong>Choose image</strong></span>
+          </label>
+
+          <div style="display:flex;gap:10px">
+            <button type="button" class="btn-primary" id="chooseBtn">Browse</button>
+            <button type="submit" class="btn-primary" id="predictBtn">Predict</button>
+          </div>
+
+          <div class="preview" id="previewArea" style="display:none">
+            <img id="previewImg" src="" alt="preview">
+            <div class="meta">
+              <div id="fileName" style="font-weight:600"></div>
+              <div class="small" id="fileSize"></div>
+            </div>
+          </div>
+
+          <!-- result placeholder (server fills below on render) -->
+          {% if image_path %}
+          <div class="result" id="resultCard">
+            <div class="badge">AI</div>
+            <div class="info">
+              <h3>{{ predicted_class }}</h3>
+              <p class="small">Confidence: {{ confidence }}%</p>
+              <div class="meter" aria-hidden>
+                <div class="fill" style="width: {{ confidence }}%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="center">
+            <img src="{{ image_path }}" alt="uploaded" style="width:160px;border-radius:10px;border:1px solid rgba(255,255,255,0.03)">
+          </div>
+          {% else %}
+          <div class="result" id="resultCard" style="display:none">
+            <div class="badge">AI</div>
+            <div class="info">
+              <h3 id="resLabel">-</h3>
+              <p class="small" id="resConf">Confidence: -</p>
+              <div class="meter">
+                <div class="fill" id="resBar" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+          {% endif %}
+
+          {% if error %}
+          <p style="color:var(--danger); margin-top:8px">{{ error }}</p>
+          {% endif %}
+        </div>
+      </form>
+    </aside>
+  </div>
+
+  <script>
+    // wire up client-side UX for the file input & preview
+    const fileInput = document.getElementById('fileInput');
+    const chooseBtn = document.getElementById('chooseBtn');
+    const previewArea = document.getElementById('previewArea');
+    const previewImg = document.getElementById('previewImg');
+    const fileName = document.getElementById('fileName');
+    const fileSize = document.getElementById('fileSize');
+    const uploadForm = document.getElementById('uploadForm');
+
+    chooseBtn.addEventListener('click', () => fileInput.click());
+
+    fileInput.addEventListener('change', (evt) => {
+      const f = evt.target.files[0];
+      if(!f) return;
+      previewImg.src = URL.createObjectURL(f);
+      previewArea.style.display = 'flex';
+      fileName.textContent = f.name;
+      fileSize.textContent = (f.size/1024).toFixed(1) + ' KB';
+    });
+
+    // optional: disable predict until a file is chosen
+    const predictBtn = document.getElementById('predictBtn');
+    predictBtn.disabled = true;
+    fileInput.addEventListener('change', () => {
+      predictBtn.disabled = !fileInput.files.length;
+    });
+
+    // small protection: show spinner text while submitting
+    uploadForm.addEventListener('submit', () => {
+      predictBtn.textContent = 'Predicting...';
+      predictBtn.disabled = true;
+    });
+
+    // animate server-side result meter after page load if present
+    window.addEventListener('load', () => {
+      const fill = document.querySelector('.fill');
+      if(fill){
+        const width = fill.style.width || '';
+        // if width is present as e.g. "82%"
+        fill.style.width = '0%';
+        setTimeout(()=> fill.style.width = width, 120);
+      }
+    });
+  </script>
+</body>
+</html>
